@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ExampleHR — Time off (frontend take-home)
 
-## Getting Started
+Next.js App Router UI for **employee** time-off requests and **manager** approvals against an in-repo **mock HCM** (HTTP route handlers). TanStack Query owns fetching, optimistic updates, invalidation, and reconciliation cues; Storybook captures visual/interaction states; Vitest covers logic and stories.
 
-First, run the development server:
+## Prerequisites
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Node 20+ recommended  
+- npm (lockfile-friendly install)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Commands
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Next.js app (`/` landing, `/employee`, `/manager`) |
+| `npm run storybook` | Storybook at http://localhost:6006 |
+| `npm run build-storybook` | Static Storybook build (deploy to Vercel/Chromatic) |
+| `npm run build` | Production Next.js build |
+| `npm test` | Vitest **unit** project (happy-dom): store + optimistic helpers |
+| `npm run test:storybook` | Vitest **storybook** project (Playwright Chromium): story interactions |
+| `npm run coverage` | Coverage report for unit project (`coverage/`) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Mock HCM (route handlers)
 
-## Learn More
+| Endpoint | Role |
+| --- | --- |
+| `GET /api/hcm/balance` | Authoritative **single cell** read |
+| `PUT /api/hcm/balance` | Single cell write with optional optimistic locking (`expectedCorpusVersion`) |
+| `GET /api/hcm/balances/batch` | Expensive **full corpus** for employee hydration / reconciliation |
+| `POST /api/hcm/requests` | Employee submission (may return trust warnings / simulated faults) |
+| `POST /api/hcm/requests/:id/decision` | Manager approve / deny |
+| `GET /api/hcm/manager/pending` | Pending queue |
+| `POST /api/hcm/sim/*` | Reset / configure simulation / trigger anniversary bonus (harness) |
 
-To learn more about Next.js, take a look at the following resources:
+Implementation details and trade-offs live in [`docs/TRD.md`](docs/TRD.md).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Seeded personas
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `emp-alice` — Alice Chen (default employee view)  
+- `emp-bob` — Bob Martinez (`/employee?employeeId=emp-bob`)
 
-## Deploy on Vercel
+## Deliverables checklist (assignment)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- [x] TRD — `docs/TRD.md`  
+- [x] Code — this repo (`examplehr-timeoff/`)  
+- [x] Tests — `npm test`, `npm run test:storybook`, `npm run coverage`  
+- [x] Storybook — `npm run storybook` (single command)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Push `examplehr-timeoff/` to GitHub as the submission root (or move contents to repository root if preferred).
