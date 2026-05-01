@@ -3,14 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "postinstall": "playwright install chromium chromium-headless-shell",
+    "postinstall": "npx playwright install chromium chromium-headless-shell",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run --project unit",
-    "test:storybook": "playwright install chromium chromium-headless-shell && vitest run --project storybook",
-    "setup:playwright": "playwright install chromium chromium-headless-shell",
+    "test:storybook": "npx playwright install chromium chromium-headless-shell && vitest run --project storybook",
+    "setup:playwright": "npx playwright install chromium chromium-headless-shell",
     "coverage": "vitest run --project unit --coverage",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"

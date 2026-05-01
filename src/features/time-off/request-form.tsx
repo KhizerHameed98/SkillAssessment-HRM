@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 
 import type { BalanceRecord } from "@/lib/mock-hcm/types";
+import { inclusiveCalendarDays } from "@/lib/time-off/inclusive-calendar-days";
 
 const inputClass =
   "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 shadow-inner shadow-slate-900/5 outline-none transition placeholder:text-slate-400 focus:border-teal-400 focus:ring-2 focus:ring-teal-400/25";
@@ -42,12 +43,29 @@ export function RequestForm({
 
   const overBudget = selected ? days > selected.daysAvailable : false;
 
+  const calendarSpan = useMemo(() => {
+    if (!startDate || !endDate) return undefined;
+    return inclusiveCalendarDays(startDate, endDate);
+  }, [startDate, endDate]);
+
+  const invalidDateOrder =
+    Boolean(startDate && endDate && calendarSpan === null);
+  const daysMismatchCalendar =
+    typeof calendarSpan === "number" && calendarSpan !== days;
+
+  const canSubmit =
+    Boolean(locationId) &&
+    !overBudget &&
+    !invalidDateOrder &&
+    !daysMismatchCalendar &&
+    !disabled;
+
   return (
     <form
       className="space-y-5 rounded-2xl border border-slate-200/80 bg-white/95 p-6 shadow-xl shadow-slate-900/10 ring-1 ring-white backdrop-blur-md sm:p-8"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!locationId || overBudget || disabled) return;
+        if (!canSubmit) return;
         onSubmit({ locationId, days, startDate, endDate });
       }}
     >
@@ -90,7 +108,9 @@ export function RequestForm({
           className={`${inputClass} tabular-nums`}
           value={days}
           onChange={(e) => {
-            const n = e.target.valueAsNumber;
+            const raw = e.target.value.trim();
+            if (raw === "") return;
+            const n = Number.parseInt(raw, 10);
             if (Number.isNaN(n)) return;
             setDays(Math.max(1, Math.floor(n)));
           }}
@@ -126,9 +146,22 @@ export function RequestForm({
           />
         </label>
       </div>
+      {invalidDateOrder ? (
+        <p className="text-sm font-medium text-amber-800">
+          End date must be on or after start date.
+        </p>
+      ) : null}
+      {daysMismatchCalendar && typeof calendarSpan === "number" ? (
+        <p className="text-sm font-medium text-amber-800">
+          These dates span{" "}
+          <span className="tabular-nums">{calendarSpan}</span> calendar{" "}
+          {calendarSpan === 1 ? "day" : "days"}, but you entered{" "}
+          <span className="tabular-nums">{days}</span>. Match them before submitting.
+        </p>
+      ) : null}
       <button
         type="submit"
-        disabled={disabled || !locationId || overBudget}
+        disabled={!canSubmit}
         className="w-full rounded-xl bg-gradient-to-r from-teal-500 via-teal-600 to-emerald-600 px-5 py-3.5 text-sm font-bold uppercase tracking-wide text-white shadow-lg shadow-teal-600/35 transition hover:from-teal-600 hover:via-teal-700 hover:to-emerald-700 hover:shadow-xl hover:shadow-teal-600/40 disabled:pointer-events-none disabled:opacity-45 sm:w-auto sm:min-w-[200px]"
       >
         Submit request
