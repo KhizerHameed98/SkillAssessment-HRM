@@ -15,7 +15,7 @@ Next.js App Router UI for **employee** time-off requests and **manager** approva
 | `npm run storybook` | Storybook at http://localhost:6006 |
 | `npm run build-storybook` | Static Storybook build (deploy to Vercel/Chromatic) |
 | `npm run build` | Production Next.js build |
-| `npm test` | Vitest **unit** project (happy-dom): store + optimistic helpers |
+| `npm test` | Vitest **unit** project (happy-dom): mock store, optimistic helpers, batch route handler smoke test, `BalanceTable` RTL |
 | `npm run test:storybook` | Vitest **storybook** project (Playwright Chromium): story interactions |
 | `npm run coverage` | Coverage report for unit project (`coverage/`) |
 

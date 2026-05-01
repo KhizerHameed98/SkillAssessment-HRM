@@ -78,9 +78,12 @@ export function EmployeePageInner({
       setSubmitError(err.message ?? "Request failed");
       setFormBlocked(false);
     },
-    onSuccess: async (data) => {
+    onSuccess: async (data, vars) => {
       if (data.trustWarning) setTrustBanner(data.trustWarning);
       await qc.invalidateQueries({ queryKey: hcmKeys.batch(employeeId) });
+      await qc.invalidateQueries({
+        queryKey: hcmKeys.cell(vars.employeeId, vars.locationId),
+      });
       await qc.invalidateQueries({ queryKey: hcmKeys.pending() });
       setFormBlocked(false);
     },

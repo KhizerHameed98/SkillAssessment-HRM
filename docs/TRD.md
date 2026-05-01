@@ -79,6 +79,8 @@ Silent wrong submissions stamp `balanceAdjustedOnSubmit: false` so **deny does n
 | Layer | Tools | Guards against |
 | --- | --- | --- |
 | Domain simulation | Vitest (`store.test.ts`) | Incorrect silent-wrong accounting, refund semantics, approve-finalize flows |
+| Route wiring | Vitest (`route.test.ts` next to batch handler) | Batch endpoint contract vs mock store |
+| Presentational UI | Vitest (`balance-table.test.tsx`) | Regression on loading vs populated table rendering |
 | Optimistic math | Vitest (`optimistic.test.ts`) | Wrong row mutation / version bumps in UI cache helper |
 | Interaction contracts | Storybook stories + Vitest browser (`storybook/test`) | Form accessibility regressions, manager card loading states |
 | Visual/documented states | Storybook composites (`employee-shell.stories.tsx`) | Missing UX paths (rollback banner, mid-session refresh, HCM rejection) |
