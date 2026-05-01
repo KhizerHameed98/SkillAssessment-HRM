@@ -11,35 +11,47 @@ export function BalanceTable({
 }) {
   if (loading) {
     return (
-      <div className="animate-pulse space-y-2 rounded-lg border border-dashed p-6 text-sm opacity-70">
-        Loading balances from HCM…
+      <div className="rounded-2xl border border-dashed border-teal-200/60 bg-white/80 p-10 text-center shadow-inner shadow-teal-600/5 backdrop-blur-sm">
+        <div className="mx-auto mb-4 flex h-12 w-12 animate-pulse items-center justify-center rounded-full bg-gradient-to-br from-teal-100 to-emerald-100" />
+        <p className="animate-pulse text-sm font-medium text-slate-600">
+          Loading balances from HCM…
+        </p>
       </div>
     );
   }
   if (rows.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed p-6 text-sm opacity-80">
+      <div className="rounded-2xl border border-dashed border-slate-200 bg-white/90 p-10 text-center text-sm text-slate-600 shadow-sm backdrop-blur-sm">
         {emptyMessage}
       </div>
     );
   }
   return (
-    <div className="overflow-hidden rounded-lg border">
+    <div className="overflow-hidden rounded-2xl bg-white shadow-xl shadow-slate-900/10 ring-1 ring-slate-200/80">
       <table className="w-full text-left text-sm">
-        <thead className="bg-black/5 dark:bg-white/5">
-          <tr>
-            <th className="px-4 py-3 font-medium">Location</th>
-            <th className="px-4 py-3 font-medium">Days available</th>
-            <th className="px-4 py-3 font-medium">Cell version</th>
+        <thead>
+          <tr className="bg-gradient-to-r from-teal-600 via-teal-500 to-emerald-600 text-white">
+            <th className="px-5 py-4 font-semibold tracking-wide">Location</th>
+            <th className="px-5 py-4 font-semibold tracking-wide">Days available</th>
+            <th className="px-5 py-4 font-semibold tracking-wide">Cell version</th>
           </tr>
         </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.locationId} className="border-t border-black/10 dark:border-white/10">
-              <td className="px-4 py-3">{r.locationName}</td>
-              <td className="px-4 py-3 tabular-nums">{r.daysAvailable}</td>
-              <td className="px-4 py-3 tabular-nums text-xs opacity-70">
-                {r.corpusVersion}
+        <tbody className="divide-y divide-slate-100 bg-white">
+          {rows.map((r, i) => (
+            <tr
+              key={r.locationId}
+              className={
+                i % 2 === 0 ? "bg-white" : "bg-slate-50/70"
+              }
+            >
+              <td className="px-5 py-4 font-medium text-slate-900">{r.locationName}</td>
+              <td className="px-5 py-4">
+                <span className="inline-flex min-w-[2.5rem] items-center justify-center rounded-lg bg-gradient-to-br from-teal-50 to-emerald-50 px-3 py-1 tabular-nums text-base font-bold text-teal-900 ring-1 ring-teal-100">
+                  {r.daysAvailable}
+                </span>
+              </td>
+              <td className="px-5 py-4 tabular-nums text-xs font-medium text-slate-500">
+                v{r.corpusVersion}
               </td>
             </tr>
           ))}

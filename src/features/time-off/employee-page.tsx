@@ -1,10 +1,10 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { PageShell } from "@/components/ui/shell";
 import type { BatchBalancesResponse } from "@/lib/mock-hcm/types";
 
 import {
@@ -31,7 +31,6 @@ export function EmployeePageInner({
   employeeId: string;
   employeeName: string;
 }) {
-
   const qc = useQueryClient();
   const [formBlocked, setFormBlocked] = useState(false);
   const [trustBanner, setTrustBanner] = useState<string | null>(null);
@@ -90,22 +89,13 @@ export function EmployeePageInner({
   });
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs uppercase tracking-wide opacity-60">
-            Employee
-          </p>
-          <h1 className="text-2xl font-semibold">Time off</h1>
-          <p className="mt-1 text-sm opacity-80">
-            {employeeName} · balances owned by HCM, reconciled automatically.
-          </p>
-        </div>
-        <Link className="text-sm underline" href="/manager">
-          Switch to manager view
-        </Link>
-      </header>
-
+    <PageShell
+      eyebrow="Employee"
+      title="Time off"
+      subtitle={`${employeeName} · Balances are owned by HCM and reconciled automatically from batch + cell reads.`}
+      navHref="/manager"
+      navLabel="Manager approvals →"
+    >
       {batchQuery.isError ? (
         <InfoBanner title="Could not load balances" variant="error">
           {(batchQuery.error as Error).message}. ExampleHR keeps trying in the
@@ -136,12 +126,14 @@ export function EmployeePageInner({
         </InfoBanner>
       ) : null}
 
-      <section className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-medium">Balances by location</h2>
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-bold tracking-tight text-slate-900">
+            Balances by location
+          </h2>
           <button
             type="button"
-            className="text-sm underline"
+            className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-teal-700 shadow-md shadow-slate-900/10 ring-1 ring-teal-200/80 transition hover:bg-teal-50 hover:shadow-lg hover:ring-teal-300"
             onClick={() => batchQuery.refetch()}
           >
             Refresh batch
@@ -154,6 +146,7 @@ export function EmployeePageInner({
       </section>
 
       <RequestForm
+        key={employeeId}
         balances={batchQuery.data?.balances ?? []}
         disabled={batchQuery.isPending || formBlocked || submitMutation.isPending}
         onSubmit={(input) =>
@@ -169,9 +162,12 @@ export function EmployeePageInner({
       />
 
       {submitMutation.isPending ? (
-        <p className="text-sm opacity-70">Submitting to HCM…</p>
+        <p className="inline-flex items-center gap-2 rounded-full bg-teal-50 px-4 py-2 text-sm font-semibold text-teal-900 ring-1 ring-teal-200/80">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-teal-500" />
+          Submitting to HCM…
+        </p>
       ) : null}
-    </div>
+    </PageShell>
   );
 }
 

@@ -11,24 +11,27 @@ export function InfoBanner({
 }) {
   const styles =
     variant === "error"
-      ? "border-red-500/40 bg-red-500/10"
+      ? "border-l-4 border-l-rose-500 bg-gradient-to-r from-rose-50 to-white"
       : variant === "warn"
-        ? "border-amber-500/40 bg-amber-500/10"
-        : "border-blue-500/40 bg-blue-500/10";
+        ? "border-l-4 border-l-amber-500 bg-gradient-to-r from-amber-50 to-white"
+        : "border-l-4 border-l-teal-500 bg-gradient-to-r from-teal-50 to-white";
+
   return (
     <div
       role="status"
-      className={`rounded-lg border px-4 py-3 text-sm ${styles}`}
+      className={`rounded-xl border border-slate-100 py-4 pl-5 pr-4 text-sm shadow-md shadow-slate-900/8 ring-1 ring-slate-200/60 ${styles}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-medium">{title}</p>
-          <div className="mt-1 text-balance opacity-90">{children}</div>
+          <p className="font-semibold text-slate-900">{title}</p>
+          <div className="mt-1.5 text-pretty leading-relaxed text-slate-600">
+            {children}
+          </div>
         </div>
         {onDismiss ? (
           <button
             type="button"
-            className="shrink-0 rounded px-2 py-1 text-xs underline"
+            className="shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-teal-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-teal-50 hover:ring-teal-200"
             onClick={onDismiss}
           >
             Dismiss

@@ -1,8 +1,9 @@
 "use client";
 
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
 import { useState } from "react";
+
+import { PageShell } from "@/components/ui/shell";
 
 import {
   decideTimeOffRequest,
@@ -63,20 +64,13 @@ export function ManagerPage() {
   });
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs uppercase tracking-wide opacity-60">Manager</p>
-          <h1 className="text-2xl font-semibold">Approvals</h1>
-          <p className="mt-1 text-sm opacity-80">
-            Authoritative per-location balance is fetched again before you decide.
-          </p>
-        </div>
-        <Link className="text-sm underline" href="/employee">
-          Switch to employee view
-        </Link>
-      </header>
-
+    <PageShell
+      eyebrow="Manager"
+      title="Approvals"
+      subtitle="Authoritative per-location balance is fetched for each row before you approve or deny."
+      navHref="/employee"
+      navLabel="Employee view →"
+    >
       {pendingQuery.isError ? (
         <InfoBanner title="Pending queue unavailable" variant="error">
           {(pendingQuery.error as Error).message}
@@ -89,18 +83,24 @@ export function ManagerPage() {
         </InfoBanner>
       ) : null}
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-medium">Pending requests</h2>
+      <section className="space-y-4">
+        <h2 className="text-lg font-bold tracking-tight text-slate-900">
+          Pending requests
+        </h2>
         {pendingQuery.isPending ? (
-          <div className="animate-pulse rounded-lg border border-dashed p-6 text-sm opacity-70">
-            Loading queue…
+          <div className="rounded-2xl border border-dashed border-indigo-200/70 bg-white/90 p-12 text-center shadow-inner backdrop-blur-sm">
+            <div className="mx-auto mb-4 flex h-12 w-12 animate-pulse rounded-full bg-gradient-to-br from-indigo-100 to-violet-100" />
+            <p className="animate-pulse text-sm font-medium text-slate-600">
+              Loading queue…
+            </p>
           </div>
         ) : pending.length === 0 ? (
-          <div className="rounded-lg border border-dashed p-6 text-sm opacity-80">
-            No pending requests.
+          <div className="rounded-2xl border border-dashed border-slate-200 bg-white/95 p-12 text-center text-slate-600 shadow-sm backdrop-blur-sm">
+            <p className="text-lg font-semibold text-slate-800">All caught up</p>
+            <p className="mt-2 text-sm text-slate-500">No pending requests right now.</p>
           </div>
         ) : (
-          <ul className="space-y-4">
+          <ul className="space-y-5">
             {pending.map((req, idx) => {
               const cell = cellQueries[idx]?.data;
               const cellLoading = cellQueries[idx]?.isPending;
@@ -133,6 +133,6 @@ export function ManagerPage() {
           </ul>
         )}
       </section>
-    </div>
+    </PageShell>
   );
 }

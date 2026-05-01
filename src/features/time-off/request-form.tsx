@@ -4,6 +4,9 @@ import { useMemo, useState } from "react";
 
 import type { BalanceRecord } from "@/lib/mock-hcm/types";
 
+const inputClass =
+  "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 shadow-inner shadow-slate-900/5 outline-none transition placeholder:text-slate-400 focus:border-teal-400 focus:ring-2 focus:ring-teal-400/25";
+
 export function RequestForm({
   balances,
   disabled,
@@ -18,10 +21,19 @@ export function RequestForm({
     endDate: string;
   }) => void;
 }) {
-  const [locationId, setLocationId] = useState(balances[0]?.locationId ?? "");
+  /** Null = “use default row”; avoids stale "" when balances hydrate after mount */
+  const [manualLocationId, setManualLocationId] = useState<string | null>(null);
   const [days, setDays] = useState(1);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+
+  const locationId = useMemo(() => {
+    if (balances.length === 0) return "";
+    const picked =
+      manualLocationId != null &&
+      balances.some((b) => b.locationId === manualLocationId);
+    return picked ? manualLocationId! : balances[0]!.locationId;
+  }, [balances, manualLocationId]);
 
   const selected = useMemo(
     () => balances.find((b) => b.locationId === locationId),
@@ -32,21 +44,33 @@ export function RequestForm({
 
   return (
     <form
-      className="space-y-4 rounded-lg border p-4"
+      className="space-y-5 rounded-2xl border border-slate-200/80 bg-white/95 p-6 shadow-xl shadow-slate-900/10 ring-1 ring-white backdrop-blur-md sm:p-8"
       onSubmit={(e) => {
         e.preventDefault();
         if (!locationId || overBudget || disabled) return;
         onSubmit({ locationId, days, startDate, endDate });
       }}
     >
-      <h2 className="text-lg font-semibold">New request</h2>
-      <label className="block text-sm">
-        <span className="mb-1 block opacity-80">Location</span>
+      <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-lg shadow-lg shadow-teal-600/25">
+          ✦
+        </span>
+        <div>
+          <h2 className="text-xl font-bold text-slate-900">New request</h2>
+          <p className="text-sm text-slate-500">File time off against HCM</p>
+        </div>
+      </div>
+
+      <label className="block text-sm font-medium text-slate-700">
+        <span className="mb-2 block">Location</span>
         <select
           aria-label="Location for request"
-          className="w-full rounded-md border bg-transparent px-3 py-2"
+          className={`${inputClass} cursor-pointer appearance-none bg-[length:1rem] bg-[right_1rem_center] bg-no-repeat pr-10`}
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%230d9488'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E")`,
+          }}
           value={locationId}
-          onChange={(e) => setLocationId(e.target.value)}
+          onChange={(e) => setManualLocationId(e.target.value)}
         >
           {balances.map((b) => (
             <option key={b.locationId} value={b.locationId}>
@@ -55,42 +79,48 @@ export function RequestForm({
           ))}
         </select>
       </label>
-      <label className="block text-sm">
-        <span className="mb-1 block opacity-80">Days</span>
+      <label className="block text-sm font-medium text-slate-700">
+        <span className="mb-2 block">Days</span>
         <input
           aria-label="Days requested"
           type="number"
+          inputMode="numeric"
           min={1}
-          className="w-full rounded-md border bg-transparent px-3 py-2 tabular-nums"
+          step={1}
+          className={`${inputClass} tabular-nums`}
           value={days}
-          onChange={(e) => setDays(Number(e.target.value))}
+          onChange={(e) => {
+            const n = e.target.valueAsNumber;
+            if (Number.isNaN(n)) return;
+            setDays(Math.max(1, Math.floor(n)));
+          }}
         />
         {overBudget ? (
-          <span className="mt-1 block text-xs text-amber-700 dark:text-amber-300">
+          <span className="mt-2 block text-xs font-medium text-amber-700">
             More days than HCM shows for this location — submission will likely be
             rejected.
           </span>
         ) : null}
       </label>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm">
-          <span className="mb-1 block opacity-80">Start</span>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <label className="block text-sm font-medium text-slate-700">
+          <span className="mb-2 block">Start</span>
           <input
             aria-label="Start date"
             type="date"
             required
-            className="w-full rounded-md border bg-transparent px-3 py-2"
+            className={inputClass}
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
           />
         </label>
-        <label className="block text-sm">
-          <span className="mb-1 block opacity-80">End</span>
+        <label className="block text-sm font-medium text-slate-700">
+          <span className="mb-2 block">End</span>
           <input
             aria-label="End date"
             type="date"
             required
-            className="w-full rounded-md border bg-transparent px-3 py-2"
+            className={inputClass}
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
           />
@@ -99,7 +129,7 @@ export function RequestForm({
       <button
         type="submit"
         disabled={disabled || !locationId || overBudget}
-        className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background disabled:opacity-40"
+        className="w-full rounded-xl bg-gradient-to-r from-teal-500 via-teal-600 to-emerald-600 px-5 py-3.5 text-sm font-bold uppercase tracking-wide text-white shadow-lg shadow-teal-600/35 transition hover:from-teal-600 hover:via-teal-700 hover:to-emerald-700 hover:shadow-xl hover:shadow-teal-600/40 disabled:pointer-events-none disabled:opacity-45 sm:w-auto sm:min-w-[200px]"
       >
         Submit request
       </button>
